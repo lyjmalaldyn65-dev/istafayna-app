@@ -1,0 +1,24 @@
+{
+  "name": "اصطَفَينا — لخدمة القرآن الكريم",
+  "short_name": "اصطَفَينا",
+  "description": "تطبيق مجاني لخدمة القرآن الكريم: تلاوة لأكثر من 10 قراء، تسميع ذكي، أسئلة متجددة، آية اليوم وصورة للنشر، خطة حفظ، ودليل مراكز جدة.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#093621",
+  "theme_color": "#0f5132",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2906/2906274.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2906/2906274.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
