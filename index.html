@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f5132" />
+  <title>اصطَفَينا — لخدمة القرآن الكريم</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0f5132;
+      --primary-dark: #08331e;
+      --gold: #c59b27;
+      --gold-light: #f6e7b8;
+      --bg: #f3f6f4;
+      --card: #ffffff;
+      --text: #18241e;
+      --muted: #5a6a62;
+      --border: #dce5e0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 85px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 20px 16px;
+      text-align: center;
+      border-bottom: 3px solid var(--gold);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    header h1 {
+      font-family: 'Amiri', serif;
+      font-size: 2rem;
+      line-height: 1.2;
+    }
+    header p {
+      font-size: 0.82rem;
+      color: #dcece4;
+      margin-top: 2px;
+    }
+    .container {
+      max-width: 720px;
+      margin: 14px auto;
+      padding: 0 12px;
+    }
+    .tab-section { display: none; animation: fadeIn 0.25s ease; }
+    .tab-section.active { display: grid; gap: 14px; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(15, 81, 50, 0.06);
+      border: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .badge {
+      background: rgba(197, 155, 39, 0.16);
+      color: #7d5d07;
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .ayah-box {
+      background: linear-gradient(155deg, #093621, #14633e);
+      color: #fff;
+      border-radius: 14px;
+      padding: 20px 16px;
+      text-align: center;
+      border: 1.5px solid rgba(197, 155, 39, 0.6);
+    }
+    .ayah-surah { font-size: 0.85rem; color: #f3d578; margin-bottom: 8px; font-weight: 700; }
+    .ayah-text { font-family: 'Amiri', serif; font-size: 1.55rem; line-height: 2.1; margin-bottom: 12px; }
+    .tafsir-box {
+      background: rgba(255, 255, 255, 0.11);
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 0.85rem;
+      line-height: 1.75;
+      color: #f3faf6;
+      text-align: right;
+    }
+    .ayah-footer { margin-top: 10px; font-size: 0.75rem; color: #e2c05c; font-weight: 700; }
+
+    /* المشغل المرئي */
+    .visual-player {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      background: radial-gradient(circle at top right, #185c3c, #072416);
+      color: #fff;
+      padding: 22px 16px;
+      text-align: center;
+      border: 1px solid var(--gold);
+      margin-bottom: 12px;
+    }
+    .visual-wave {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      height: 22px;
+      align-items: flex-end;
+      margin-bottom: 10px;
+    }
+    .visual-wave span {
+      width: 4px;
+      height: 8px;
+      background: var(--gold);
+      border-radius: 4px;
+      transition: 0.2s;
+    }
+    .playing .visual-wave span { animation: wave 0.8s infinite ease-in-out; }
+    .playing .visual-wave span:nth-child(2) { animation-delay: 0.15s; }
+    .playing .visual-wave span:nth-child(3) { animation-delay: 0.3s; }
+    .playing .visual-wave span:nth-child(4) { animation-delay: 0.45s; }
+    .playing .visual-wave span:nth-child(5) { animation-delay: 0.2s; }
+    @keyframes wave { 0%, 100% { height: 6px; } 50% { height: 22px; } }
+
+    label { display: block; font-size: 0.84rem; font-weight: 700; margin: 8px 0 5px; }
+    select, input, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #c9d6cf;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--text);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn:active { transform: scale(0.99); }
+    .btn-gold { background: var(--gold); color: #1a1404; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--primary); color: var(--primary); }
+    .btn-danger { background: #b42318; color: #fff; }
+
+    audio { width: 100%; margin-top: 8px; }
+    .note { font-size: 0.78rem; color: var(--muted); margin-top: 7px; line-height: 1.6; }
+
+    /* التسميع */
+    .recite-target {
+      background: #f8fbf9;
+      border: 1px dashed var(--primary);
+      border-radius: 12px;
+      padding: 14px;
+      font-family: 'Amiri', serif;
+      font-size: 1.4rem;
+      line-height: 2;
+      text-align: center;
+      margin: 10px 0;
+    }
+    .blurred { filter: blur(6px); user-select: none; }
+    .result-box {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #eef6f1;
+      font-size: 0.88rem;
+      line-height: 1.7;
+    }
+
+    /* الأسئلة */
+    .quiz-option {
+      display: block;
+      width: 100%;
+      text-align: right;
+      padding: 11px 14px;
+      margin-top: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fafcfb;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .quiz-option.correct { background: #d1fae5; border-color: #059669; font-weight: 700; }
+    .quiz-option.wrong { background: #fee2e2; border-color: #dc2626; }
+
+    /* خطة الحفظ */
+    .plan-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+    .plan-item input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); }
+
+    /* مراكز جدة */
+    .center-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      background: #fbfdfc;
+    }
+    .center-card h4 { color: var(--primary); font-size: 0.95rem; margin-bottom: 4px; }
+    .center-meta { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+    .center-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .center-actions a {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    /* شريط التنقل السفلي */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 2px;
+      z-index: 100;
+      box-shadow: 0 -4px 14px rgba(0,0,0,0.05);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+    .nav-btn span.icon { font-size: 1.2rem; }
+    .nav-btn.active { color: var(--primary); }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>اصطَفَينا</h1>
+  <p>تلاوة • تسميع ذكي • أسئلة متجددة • خطة حفظ • مراكز جدة</p>
+</header>
+
+<main class="container">
+
+  <!-- 1. الرئيسية: آية اليوم + بطاقة النشر + التفسير -->
+  <section id="tab-home" class="tab-section active">
+    <div class="card">
+      <div class="card-title">
+        <span>آية اليوم والتفسير الميسر</span>
+        <span class="badge" id="todayDateBadge">يتجدد يوميًا</span>
+      </div>
+
+      <div class="ayah-box">
+        <div class="ayah-surah" id="ayahMeta">جاري تحميل آية اليوم...</div>
+        <div class="ayah-text" id="ayahArabic">﴿ بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ﴾</div>
+        <div class="tafsir-box" id="ayahTafsir">جاري جلب التفسير الميسر...</div>
+        <div class="ayah-footer">تطبيق اصطَفَينا — لخدمة القرآن الكريم</div>
+      </div>
+
+      <button class="btn btn-gold" onclick="downloadAyahImage()">حفظ الآية والتفسير كصورة جاهزة للنشر</button>
+      <p class="note">تتغير الآية وتفسيرها تلقائيًا كل يوم، ويمكنك حفظها كصورة مربعة لمشاركتها في واتساب أو إنستغرام.</p>
+    </div>
+
+    <!-- التفسير السريع لأي سورة وآية -->
+    <div class="card">
+      <div class="card-title">
+        <span>البحث في التفسير</span>
+        <span class="badge">تفسير ميسر</span>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>رقم السورة (1 - 114):</label>
+          <input type="number" id="tafsirSurahInput" min="1" max="114" value="18" />
+        </div>
+        <div>
+          <label>رقم الآية:</label>
+          <input type="number" id="tafsirAyahInput" min="1" value="10" />
+        </div>
+      </div>
+      <button class="btn" onclick="fetchCustomTafsir()">عرض الآية والتفسير</button>
+      <div id="customTafsirResult" class="result-box" style="display:none;"></div>
+    </div>
+  </section>
+
+  <!-- 2. الاستماع الصوتي والمرئي لأكثر من 10 قراء -->
+  <section id="tab-audio" class="tab-section">
+    <div class="card">
+      <div class="card-title">
+        <span>المصحف الصوتي والمرئي</span>
+        <span class="badge">11 قارئًا • 114 سورة</span>
+      </div>
+
+      <div id="visualBox" class="visual-player">
+        <div class="visual-wave"><span></span><span></span><span></span><span></span><span></span></div>
+        <div style="font-size:0.82rem; color:#f3d578; margin-bottom:6px;" id="visualTitle">وضع التلاوة المرئية — سورة الفاتحة</div>
+        <div style="font-family:'Amiri',serif; font-size:1.35rem; line-height:2;" id="visualAyahPreview">
+          ﴿ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝ الرَّحْمَٰنِ الرَّحِيمِ ۝ مَالِكِ يَوْمِ الدِّينِ ﴾
+        </div>
+      </div>
+
+      <label>اختر القارئ (11 قارئًا):</label>
+      <select id="reciterSelect" onchange="updateAudio()">
+        <option value="https://server8.mp3quran.net/afs/">مشاري راشد العفاسي</option>
+        <option value="https://server11.mp3quran.net/sds/">عبدالرحمن السديس</option>
+        <option value="https://server11.mp3quran.net/shur/">سعود الشريم</option>
+        <option value="https://server12.mp3quran.net/maher/">ماهر المعيقلي</option>
+        <option value="https://server11.mp3quran.net/yasser/">ياسر الدوسري</option>
+        <option value="https://server6.mp3quran.net/qtm/">ناصر القطامي</option>
+        <option value="https://server8.mp3quran.net/frs_a/">فارس عباد</option>
+        <option value="https://server7.mp3quran.net/s_gmd/">سعد الغامدي</option>
+        <option value="https://server10.mp3quran.net/minsh/">محمد صديق المنشاوي</option>
+        <option value="https://server13.mp3quran.net/husr/">محمود خليل الحصري</option>
+        <option value="https://server13.mp3quran.net/basit/">عبدالباسط عبدالصمد</option>
+      </select>
+
+      <label>اختر السورة (جميع السور الـ 114):</label>
+      <select id="surahSelect" onchange="updateAudio()"></select>
+
+      <audio id="quranAudio" controls preload="none"
+        onplay="document.getElementById('visualBox').classList.add('playing')"
+        onpause="document.getElementById('visualBox').classList.remove('playing')">
+        <source id="audioSource" src="https://server8.mp3quran.net/afs/001.mp3" type="audio/mpeg" />
+      </audio>
+    </div>
+  </section>
+
+  <!-- 3. التسميع للذكاء الاصطناعي -->
+  <section id="tab-recite" class="tab-section">
+    <div class="card">
+      <div class="card-title">
+        <span>التسميع الذكي بالصوت</span>
+        <span class="badge">مجاني 100%</span>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>رقم السورة:</label>
+          <input type="number" id="reciteSurah" min="1" max="114" value="112" />
+        </div>
+        <div>
+          <label>رقم الآية:</label>
+          <input type="number" id="reciteAyah" min="1" value="1" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <button class="btn btn-outline" onclick="loadAyahForRecite()">جلب الآية للتسميع</button>
+        <button class="btn btn-outline" onclick="toggleBlurAyah()">إخفاء / إظهار النص</button>
+      </div>
+
+      <div id="reciteTargetText" class="recite-target">قُلْ هُوَ اللَّهُ أَحَدٌ</div>
+
+      <button id="startReciteBtn" class="btn btn-gold" onclick="startSpeechRecitation()">ابدأ التسميع الصوتي الآن</button>
+      <div id="reciteFeedback" class="result-box" style="display:none;"></div>
+      <p class="note">اضغط "إخفاء النص" ثم اقرأ الآية بصوت واضح، وسيقوم النظام بمطابقة قراءتك وإظهار نسبة الدقة والكلمات المفقودة.</p>
+    </div>
+  </section>
+
+  <!-- 4. الأسئلة القرآنية المتجددة غير المتكررة -->
+  <section id="tab-quiz" class="tab-section">
+    <div class="card">
+      <div class="card-title">
+        <span>مسابقة اصطَفَينا القرآنية</span>
+        <span class="badge" id="quizStatsBadge">أسئلة غير متكررة: 0</span>
+      </div>
+
+      <label>نوع السؤال المتجدد:</label>
+      <select id="quizTypeSelect">
+        <option value="random">متنوع تلقائي (أكمل الآية / ما قبلها / عدد الحروف)</option>
+        <option value="next">ما الآية التي تلي هذه الآية؟</option>
+        <option value="prev">ما الآية التي قبل هذه الآية؟</option>
+        <option value="letter">كم آية تبدأ بحرف معين (مثل ص) في السورة؟</option>
+      </select>
+
+      <button class="btn" onclick="generateUniqueQuestion()">توليد سؤال جديد لا يتكرر</button>
+
+      <div id="quizArea" style="margin-top:14px; display:none;">
+        <div id="quizQuestionText" style="font-weight:700; font-size:0.98rem; line-height:1.8; color:var(--primary-dark);"></div>
+        <div id="quizOptionsContainer"></div>
+        <div id="quizExplanation" class="result-box" style="display:none;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. خطة الحفظ والمراجعة + دليل مراكز جدة -->
+  <section id="tab-plan" class="tab-section">
+    <!-- خطة الحفظ -->
+    <div class="card">
+      <div class="card-title">
+        <span>خطة الحفظ والمراجعة</span>
+        <span class="badge">جدول مخصص</span>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>نوع الخطة:</label>
+          <select id="planType">
+            <option value="حفظ جديد">حفظ جديد</option>
+            <option value="مراجعة وتثبيت">مراجعة وتثبيت</option>
+          </select>
+        </div>
+        <div>
+          <label>عدد الأيام:</label>
+          <input type="number" id="planDays" min="1" max="365" value="14" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>نقطة البداية (اسم السورة):</label>
+          <input type="text" id="planStart" value="سورة النبأ" />
+        </div>
+        <div>
+          <label>المقدار اليومي:</label>
+          <input type="text" id="planDailyAmount" value="وجه واحد (صفحة)" />
+        </div>
+      </div>
+
+      <button class="btn" onclick="createHifzPlan()">إنشاء الخطة وحفظها</button>
+      <div id="planListContainer" style="margin-top:12px;"></div>
+    </div>
+
+    <!-- دليل مراكز تحفيظ القرآن في جدة -->
+    <div class="card">
+      <div class="card-title">
+        <span>دليل مراكز التحفيظ في جدة</span>
+        <span class="badge">بنين • بنات • عن بُعد</span>
+      </div>
+
+      <input type="text" id="jeddahSearch" placeholder="ابحث باسم الحي أو الفئة (مثلاً: الصفا، بنات، أطفال، عن بعد)..." onkeyup="filterJeddahCenters()" />
+      <div id="jeddahCentersList"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- شريط التنقل السفلي -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('tab-home', this)"><span class="icon">📖</span>آية اليوم</button>
+  <button class="nav-btn" onclick="switchTab('tab-audio', this)"><span class="icon">🎧</span>التلاوة</button>
+  <button class="nav-btn" onclick="switchTab('tab-recite', this)"><span class="icon">🎙️</span>التسميع</button>
+  <button class="nav-btn" onclick="switchTab('tab-quiz', this)"><span class="icon">❓</span>الأسئلة</button>
+  <button class="nav-btn" onclick="switchTab('tab-plan', this)"><span class="icon">🕌</span>الخطة وجدة</button>
+</nav>
+
+<script>
+  // التنقل بين التبويبات
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  // 1. آية اليوم والتفسير الميسر تلقائيًا حسب تاريخ اليوم
+  async function loadAyahOfDay() {
+    const today = new Date();
+    document.getElementById('todayDateBadge').innerText = today.toLocaleDateString('ar-SA');
+    const daySeed = (today.getFullYear() * 366 + (today.getMonth() + 1) * 31 + today.getDate()) % 6236 + 1;
+
+    try {
+      const [ayahRes, tafsirRes] = await Promise.all([
+        fetch(`https://api.alquran.cloud/v1/ayah/${daySeed}/quran-uthmani`),
+        fetch(`https://api.alquran.cloud/v1/ayah/${daySeed}/ar.muyassar`)
+      ]);
+      const ayahData = await ayahRes.json();
+      const tafsirData = await tafsirRes.json();
+
+      if (ayahData.code === 200 && tafsirData.code === 200) {
+        const a = ayahData.data;
+        document.getElementById('ayahMeta').innerText = `${a.surah.name} — آية ${a.numberInSurah}`;
+        document.getElementById('ayahArabic').innerText = `﴿ ${a.text} ﴾`;
+        document.getElementById('ayahTafsir').innerHTML = `<strong>التفسير الميسر:</strong> ${tafsirData.data.text}`;
+      }
+    } catch (e) {
+      document.getElementById('ayahMeta').innerText = "سورة البقرة — آية 186";
+      document.getElementById('ayahArabic').innerText = "﴿ وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ ۖ أُجِيبُ دَعْوَةَ الدَّاعِ إِذَا دَعَانِ ﴾";
+      document.getElementById('ayahTafsir').innerHTML = "<strong>التفسير الميسر:</strong> يخبر تعالى عباده بقربه سبحانه منهم وعلمه بدعائهم وإجابته لمن دعاه بإخلاص.";
+    }
+  }
+
+  // جلب تفسير مخصص لأي آية
+  async function fetchCustomTafsir() {
+    const s = document.getElementById('tafsirSurahInput').value;
+    const a = document.getElementById('tafsirAyahInput').value;
+    const box = document.getElementById('customTafsirResult');
+    box.style.display = 'block';
+    box.innerText = 'جاري جلب الآية وتفسيرها...';
+    try {
+      const [r1, r2] = await Promise.all([
+        fetch(`https://api.alquran.cloud/v1/ayah/${s}:${a}/quran-uthmani`),
+        fetch(`https://api.alquran.cloud/v1/ayah/${s}:${a}/ar.muyassar`)
+      ]);
+      const d1 = await r1.json();
+      const d2 = await r2.json();
+      if (d1.code === 200) {
+        box.innerHTML = `<div style="font-family:'Amiri',serif; font-size:1.25rem; color:#0f5132; margin-bottom:6px;">﴿ ${d1.data.text} ﴾</div>
+                         <div><strong>التفسير الميسر (${d1.data.surah.name} - ${a}):</strong> ${d2.data.text}</div>`;
+      } else {
+        box.innerText = 'تأكد من رقم السورة ورقم الآية الصحيح.';
+      }
+    } catch {
+      box.innerText = 'تعذر الاتصال بالخادم، تحقق من الإنترنت.';
+    }
+  }
+
+  // توليد صورة آية اليوم للنشر
+  function downloadAyahImage() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 1080;
+    const ctx = canvas.getContext("2d");
+
+    const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
+    grad.addColorStop(0, "#08331e");
+    grad.addColorStop(1, "#14633e");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1080, 1080);
+
+    ctx.strokeStyle = "#c59b27";
+    ctx.lineWidth = 8;
+    ctx.strokeRect(42, 42, 996, 996);
+
+    ctx.fillStyle = "#f3d578";
+    ctx.font = "bold 36px Cairo, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(document.getElementById("ayahMeta").innerText, 540, 160);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 48px Amiri, serif";
+    const endAyahY = wrapText(ctx, document.getElementById("ayahArabic").innerText.trim(), 540, 280, 890, 82);
+
+    ctx.fillStyle = "#e6f2ec";
+    ctx.font = "28px Cairo, sans-serif";
+    const cleanTafsir = document.getElementById("ayahTafsir").innerText.trim();
+    wrapText(ctx, cleanTafsir, 540, Math.max(endAyahY + 55, 580), 880, 46);
+
+    ctx.fillStyle = "#f3d578";
+    ctx.font = "bold 32px Cairo, sans-serif";
+    ctx.fillText("تطبيق اصطَفَينا — لخدمة القرآن الكريم", 540, 975);
+
+    const link = document.createElement("a");
+    link.download = `istafayna-${Date.now()}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  }
+
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+    const words = text.split(" ");
+    let line = "";
+    let currentY = y;
+    for (let i = 0; i < words.length; i++) {
+      const testLine = line + words[i] + " ";
+      if (ctx.measureText(testLine).width > maxWidth && i > 0) {
+        ctx.fillText(line.trim(), x, currentY);
+        line = words[i] + " ";
+        currentY += lineHeight;
+      } else {
+        line = testLine;
+      }
+    }
+    ctx.fillText(line.trim(), x, currentY);
+    return currentY;
+  }
+
+  // 2. تحميل قائمة السور الـ 114 للمشغل الصوتي والمرئي
+  async function loadSurahList() {
+    const select = document.getElementById('surahSelect');
+    try {
+      const res = await fetch('https://api.alquran.cloud/v1/surah');
+      const data = await res.json();
+      if (data.code === 200) {
+        select.innerHTML = data.data.map(s => {
+          const code = String(s.number).padStart(3, '0');
+          return `<option value="${code}" data-name="${s.name}">${code} — ${s.name}</option>`;
+        }).join('');
+      }
+    } catch {
+      select.innerHTML = '<option value="001" data-name="سورة الفاتحة">001 — سورة الفاتحة</option>';
+    }
+  }
+
+  async function updateAudio() {
+    const baseUrl = document.getElementById('reciterSelect').value;
+    const surahSelect = document.getElementById('surahSelect');
+    const code = surahSelect.value;
+    const surahName = surahSelect.options[surahSelect.selectedIndex]?.dataset.name || '';
+    const surahNum = parseInt(code, 10);
+
+    document.getElementById('visualTitle').innerText = `وضع التلاوة المرئية — ${surahName}`;
+    const audio = document.getElementById('quranAudio');
+    document.getElementById('audioSource').src = `${baseUrl}${code}.mp3`;
+    audio.load();
+    audio.play().catch(() => {});
+
+    try {
+      const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/quran-uthmani`);
+      const data = await res.json();
+      if (data.code === 200) {
+        const preview = data.data.ayahs.slice(0, 3).map(a => a.text).join(' ۝ ');
+        document.getElementById('visualAyahPreview').innerText = `﴿ ${preview} ﴾`;
+      }
+    } catch {}
+  }
+
+  // 3. التسميع الصوتي بالذكاء الاصطناعي (مطابقة الكلام العربي مع النص القرآني)
+  let currentTargetAyah = "قل هو الله احد";
+
+  function normalizeArabic(str) {
+    return str
+      .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/ة/g, 'ه')
+      .replace(/ى/g, 'ي')
+      .replace(/[^\u0621-\u064A\s]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  async function loadAyahForRecite() {
+    const s = document.getElementById('reciteSurah').value;
+    const a = document.getElementById('reciteAyah').value;
+    const box = document.getElementById('reciteTargetText');
+    box.innerText = 'جاري تحميل الآية...';
+    try {
+      const res = await fetch(`https://api.alquran.cloud/v1/ayah/${s}:${a}/quran-simple-clean`);
+      const data = await res.json();
+      if (data.code === 200) {
+        currentTargetAyah = data.data.text;
+        box.innerText = currentTargetAyah;
+      } else {
+        box.innerText = 'رقم الآية غير صحيح لهذه السورة.';
+      }
+    } catch {
+      box.innerText = 'تعذر التحميل.';
+    }
+  }
+
+  function toggleBlurAyah() {
+    document.getElementById('reciteTargetText').classList.toggle('blurred');
+  }
+
+  function startSpeechRecitation() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const feedback = document.getElementById('reciteFeedback');
+    if (!SpeechRecognition) {
+      feedback.style.display = 'block';
+      feedback.innerText = 'متصفحك لا يدعم التسميع الصوتي المباشر، افتح التطبيق عبر Google Chrome.';
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'ar-SA';
+    recognition.interimResults = false;
+
+    const btn = document.getElementById('startReciteBtn');
+    btn.innerText = '🎙️ جاري الاستماع لتلاوتك... اقرأ الآن';
+
+    recognition.onresult = (event) => {
+      const spoken = event.results[0][0].transcript;
+      const targetWords = normalizeArabic(currentTargetAyah).split(' ');
+      const spokenWords = normalizeArabic(spoken).split(' ');
+
+      let matched = 0;
+      const comparisonHtml = targetWords.map(w => {
+        if (spokenWords.includes(w)) {
+          matched++;
+          return `<span style="color:#059669; font-weight:700;">${w}</span>`;
+        }
+        return `<span style="color:#dc2626; text-decoration:underline;">${w}</span>`;
+      }).join(' ');
+
+      const accuracy = Math.round((matched / targetWords.length) * 100);
+      feedback.style.display = 'block';
+      feedback.innerHTML = `
+        <div><strong>نسبة دقة التسميع:</strong> ${accuracy}%</div>
+        <div><strong>ما سمعه النظام منك:</strong> ${spoken}</div>
+        <div style="margin-top:6px;"><strong>التصحيح (الأخضر صحيح / الأحمر يحتاج مراجعة):</strong><br>${comparisonHtml}</div>
+      `;
+    };
+
+    recognition.onerror = () => {
+      feedback.style.display = 'block';
+      feedback.innerText = 'لم يتم التقاط الصوت بوضوح، تأكد من إعطاء صلاحية الميكروفون ثم حاول مرة أخرى.';
+    };
+
+    recognition.onend = () => {
+      btn.innerText = 'ابدأ التسميع الصوتي الآن';
+    };
+
+    recognition.start();
+  }
+
+  // 4. مولّد الأسئلة القرآنية المتجددة غير المتكررة
+  let askedQuestionsIds = JSON.parse(localStorage.getItem('istafayna_asked_ids') || '[]');
+  document.getElementById('quizStatsBadge').innerText = `أسئلة غير متكررة: ${askedQuestionsIds.length}`;
+
+  async function generateUniqueQuestion() {
+    const selectedType = document.getElementById('quizTypeSelect').value;
+    const types = ['next', 'prev', 'letter'];
+    const qType = selectedType === 'random' ? types[Math.floor(Math.random() * types.length)] : selectedType;
+
+    const qArea = document.getElementById('quizArea');
+    const qText = document.getElementById('quizQuestionText');
+    const qOpts = document.getElementById('quizOptionsContainer');
+    const qExp = document.getElementById('quizExplanation');
+
+    qArea.style.display = 'block';
+    qExp.style.display = 'none';
+    qText.innerText = 'جاري إعداد سؤال جديد لم يُطرح عليك من قبل...';
+    qOpts.innerHTML = '';
+
+    let surahNum = Math.floor(Math.random() * 114) + 1;
+    const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/quran-simple-clean`);
+    const data = await res.json();
+    const surah = data.data;
+    const ayahs = surah.ayahs;
+
+    if (qType === 'letter') {
+      const letters = ['ص', 'ق', 'ن', 'ف', 'و', 'ا', 'ي'];
+      const chosenLetter = letters[Math.floor(Math.random() * letters.length)];
+      const qKey = `letter-${surahNum}-${chosenLetter}`;
+      if (askedQuestionsIds.includes(qKey)) return generateUniqueQuestion();
+
+      const matchingAyahs = ayahs.filter(a => normalizeArabic(a.text).startsWith(normalizeArabic(chosenLetter)));
+      const correctCount = matchingAyahs.length;
+
+      saveAskedQuestion(qKey);
+      qText.innerText = `كم آية في (${surah.name}) تبدأ بحرف (${chosenLetter})؟`;
+
+      const optionsSet = new Set([correctCount, correctCount + 1, Math.max(0, correctCount - 1), correctCount + 2]);
+      const options = Array.from(optionsSet).sort(() => Math.random() - 0.5);
+
+      renderOptions(options.map(n => `${n} آيات`), `${correctCount} آيات`,
+        `عدد الآيات التي تبدأ بحرف (${chosenLetter}) في ${surah.name} هو: ${correctCount}.`);
+      return;
+    }
+
+    if (ayahs.length < 5) return generateUniqueQuestion();
+    const idx = Math.floor(Math.random() * (ayahs.length - 2)) + 1;
+    const qKey = `${qType}-${surahNum}-${idx}`;
+    if (askedQuestionsIds.includes(qKey)) return generateUniqueQuestion();
+    saveAskedQuestion(qKey);
+
+    const baseAyah = ayahs[idx];
+    const targetAyah = qType === 'next' ? ayahs[idx + 1] : ayahs[idx - 1];
+
+    qText.innerText = qType === 'next'
+      ? `في ${surah.name}، ما الآية التي تأتي مباشرة بعد قوله تعالى:\n﴿ ${baseAyah.text} ﴾؟`
+      : `في ${surah.name}، ما الآية التي تسبق مباشرة قوله تعالى:\n﴿ ${baseAyah.text} ﴾؟`;
+
+    const distractors = ayahs
+      .filter((_, i) => i !== idx && i !== (qType === 'next' ? idx + 1 : idx - 1))
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 3)
+      .map(a => a.text);
+
+    const allOptions = [targetAyah.text, ...distractors].sort(() => Math.random() - 0.5);
+    renderOptions(allOptions, targetAyah.text, `الإجابة الصحيحة من ${surah.name} (آية ${targetAyah.numberInSurah}): ﴿ ${targetAyah.text} ﴾`);
+  }
+
+  function renderOptions(options, correctAnswer, explanation) {
+    const qOpts = document.getElementById('quizOptionsContainer');
+    const qExp = document.getElementById('quizExplanation');
+    qOpts.innerHTML = '';
+
+    options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-option';
+      btn.innerText = opt;
+      btn.onclick = () => {
+        document.querySelectorAll('.quiz-option').forEach(b => b.disabled = true);
+        if (opt === correctAnswer) {
+          btn.classList.add('correct');
+        } else {
+          btn.classList.add('wrong');
+        }
+        qExp.style.display = 'block';
+        qExp.innerText = explanation;
+      };
+      qOpts.appendChild(btn);
+    });
+  }
+
+  function saveAskedQuestion(id) {
+    askedQuestionsIds.push(id);
+    localStorage.setItem('istafayna_asked_ids', JSON.stringify(askedQuestionsIds));
+    document.getElementById('quizStatsBadge').innerText = `أسئلة غير متكررة: ${askedQuestionsIds.length}`;
+  }
+
+  // 5. خطة الحفظ والمراجعة
+  function createHifzPlan() {
+    const type = document.getElementById('planType').value;
+    const days = Math.min(365, Math.max(1, parseInt(document.getElementById('planDays').value, 10)));
+    const start = document.getElementById('planStart').value;
+    const amount = document.getElementById('planDailyAmount').value;
+
+    const plan = [];
+    for (let i = 1; i <= days; i++) {
+      plan.push({
+        day: i,
+        title: `اليوم ${i} (${type}) — البداية من ${start} | المقدار: ${amount}`,
+        done: false
+      });
+    }
+    localStorage.setItem('istafayna_plan', JSON.stringify(plan));
+    renderHifzPlan();
+  }
+
+  function renderHifzPlan() {
+    const container = document.getElementById('planListContainer');
+    const plan = JSON.parse(localStorage.getItem('istafayna_plan') || '[]');
+    if (!plan.length) {
+      container.innerHTML = '<p class="note">لم تقم بإنشاء خطة بعد. أدخل بياناتك أعلاه واضغط إنشاء الخطة.</p>';
+      return;
+    }
+    container.innerHTML = plan.map((item, idx) => `
+      <div class="plan-item">
+        <span style="${item.done ? 'text-decoration:line-through; color:#6b7280;' : ''}">${item.title}</span>
+        <input type="checkbox" ${item.done ? 'checked' : ''} onchange="togglePlanDay(${idx})" />
+      </div>
+    `).join('');
+  }
+
+  function togglePlanDay(index) {
+    const plan = JSON.parse(localStorage.getItem('istafayna_plan') || '[]');
+    if (plan[index]) {
+      plan[index].done = !plan[index].done;
+      localStorage.setItem('istafayna_plan', JSON.stringify(plan));
+      renderHifzPlan();
+    }
+  }
+
+  // 6. دليل مراكز تحفيظ القرآن في جدة
+  const jeddahCenters = [
+    {
+      name: "جمعية خيركم لتحفيظ القرآن الكريم بجدة (المقر الرئيسي)",
+      district: "حي النعيم / جميع أحياء جدة",
+      category: "بنين • بنات • أطفال • كبار • مقرأة إلكترونية عن بُعد",
+      hours: "فترتان صباحية ومسائية",
+      mapUrl: "https://maps.google.com/?q=جمعية+خيركم+لتحفيظ+القرآن+الكريم+بجدة",
+      regUrl: "https://khayrkum.org.sa"
+    },
+    {
+      name: "حلقات مساجد حي الصفا لتحفيظ القرآن الكريم",
+      district: "حي الصفا - جدة",
+      category: "بنين • ناشئة • حلقات بعد العصر والمغرب",
+      hours: "يومياً من بعد صلاة العصر حتى العشاء",
+      mapUrl: "https://maps.google.com/?q=تحفيظ+القرآن+حي+الصفا+جدة",
+      regUrl: "https://khayrkum.org.sa"
+    },
+    {
+      name: "دور التحفيظ النسائية - شمال ووسط جدة (الصفا / الفيصلية / السلامة)",
+      district: "الصفا • الفيصلية • السلامة",
+      category: "بنات • أطفال • أمهات",
+      hours: "صباحي (8:00 - 11:00) ومسائي (4:30 - 7:30)",
+      mapUrl: "https://maps.google.com/?q=دار+تحفيظ+قرآن+نسائية+جدة",
+      regUrl: "https://khayrkum.org.sa"
+    },
+    {
+      name: "حلقات جامع الملك فهد وجامع الفرقان لتحفيظ القرآن",
+      district: "وسط وشمال جدة",
+      category: "بنين • دورات مكثفة ومراجعة",
+      hours: "بعد الفجر وبعد العصر",
+      mapUrl: "https://maps.google.com/?q=حلقات+تحفيظ+القرآن+جدة",
+      regUrl: "https://khayrkum.org.sa"
+    },
+    {
+      name: "المقرأة الهاتفية والإلكترونية (خيركم - جدة)",
+      district: "عن بُعد لجميع سكان جدة",
+      category: "بنين • بنات • تصحيح تلاوة وحفظ على مدار اليوم",
+      hours: "24 ساعة عبر التطبيق والهاتف",
+      mapUrl: "https://maps.google.com/?q=جمعية+خيركم+جدة",
+      regUrl: "https://khayrkum.org.sa"
+    }
+  ];
+
+  function filterJeddahCenters() {
+    const q = document.getElementById('jeddahSearch').value.trim();
+    const list = document.getElementById('jeddahCentersList');
+    const filtered = jeddahCenters.filter(c =>
+      c.name.includes(q) || c.district.includes(q) || c.category.includes(q)
+    );
+    list.innerHTML = filtered.map(c => `
+      <div class="center-card">
+        <h4>${c.name}</h4>
+        <div class="center-meta">
+          <div><strong>الحي:</strong> ${c.district}</div>
+          <div><strong>الفئات:</strong> ${c.category}</div>
+          <div><strong>الأوقات:</strong> ${c.hours}</div>
+        </div>
+        <div class="center-actions">
+          <a href="${c.mapUrl}" target="_blank" style="background:#e8f3ed; color:#0f5132;">الموقع على الخريطة</a>
+          <a href="${c.regUrl}" target="_blank" style="background:#0f5132; color:#fff;">بوابة التسجيل</a>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // تشغيل الدوال عند فتح التطبيق
+  loadAyahOfDay();
+  loadSurahList();
+  renderHifzPlan();
+  filterJeddahCenters();
+</script>
+
+</body>
+</html>
